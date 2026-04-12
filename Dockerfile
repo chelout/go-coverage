@@ -12,7 +12,7 @@ COPY ./ ./
 
 ARG VERSION
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-    go build -o go-test-coverage ./cmd/go-test-coverage
+    go build -o go-coverage ./cmd/go-coverage
 
 RUN chmod +x docker-entrypoint.sh
 
@@ -21,7 +21,7 @@ FROM debian:bookworm-slim
 WORKDIR /
 
 COPY --from=builder /workspace/docker-entrypoint.sh /docker-entrypoint.sh
-COPY --from=builder /workspace/go-test-coverage .
+COPY --from=builder /workspace/go-coverage .
 COPY --from=builder /usr/local/go/bin/go /usr/local/go/bin/go
 ENV PATH="${PATH}:/usr/local/go/bin"
 ENTRYPOINT ["/docker-entrypoint.sh"]
