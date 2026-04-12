@@ -371,6 +371,32 @@ func TestDiffSubcommand_CSVFormat(t *testing.T) {
 	assert.Contains(t, string(data), "# Diff")
 }
 
+//nolint:paralleltest // tests manipulate global state (viper, rootCmd)
+func TestDiffSubcommand_GithubActionOutput(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test")
+	}
+
+	outputFile := filepath.Join(t.TempDir(), "github_output")
+	require.NoError(t, os.WriteFile(outputFile, nil, 0o644))
+	t.Setenv("GITHUB_OUTPUT", outputFile)
+
+	err := executeCmd(
+		"diff",
+		"--profile", testProfile,
+		"--source-dir", testSourceDir,
+		"--base", testBaseline,
+		"--github-action-output",
+	)
+	assert.NoError(t, err)
+
+	data, err := os.ReadFile(outputFile)
+	require.NoError(t, err)
+	content := string(data)
+	assert.Contains(t, content, "total-coverage=")
+	assert.Contains(t, content, "report=")
+}
+
 // --- breakdown subcommand integration tests ---
 
 //nolint:paralleltest // tests manipulate global state (viper, rootCmd)

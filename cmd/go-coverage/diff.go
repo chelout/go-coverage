@@ -29,6 +29,7 @@ func runDiff(cmd *cobra.Command, _ []string) error { //nolint:cyclop // orchestr
 	//nolint:errcheck // flag bindings always succeed
 	viper.BindPFlag("diff.base", flags.Lookup("base"))
 	viper.BindPFlag("diff.threshold", flags.Lookup("threshold"))
+	viper.BindPFlag("github-action-output", flags.Lookup("github-action-output"))
 	viper.BindPFlag("output.format", flags.Lookup("output-format"))
 	viper.BindPFlag("output.file-name", flags.Lookup("output-file-name"))
 
@@ -114,6 +115,14 @@ func runDiff(cmd *cobra.Command, _ []string) error { //nolint:cyclop // orchestr
 	w.Flush()
 	os.Stdout.Write(buffer.Bytes())
 
+	if viper.GetBool("github-action-output") {
+		if err := report.SetGithubActionOutput(
+			rpt.TotalCoverage.CoveredPercentage(), output,
+		); err != nil {
+			return fmt.Errorf("failed setting github action output: %w", err)
+		}
+	}
+
 	if !meetsThreshold {
 		return &CheckFailedError{}
 	}
@@ -127,6 +136,7 @@ func init() {
 
 	flags.String("base", "", "path to base branch breakdown file (required)")
 	flags.Float64("threshold", 0, "coverage diff threshold (exit 1 if not met)")
+	flags.BoolP("github-action-output", "o", false, "enable GitHub Action output")
 	flags.String("output-format", "", "output format: text, markdown, json, csv")
 	flags.String("output-file-name", "", "save report to file")
 
