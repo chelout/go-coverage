@@ -94,7 +94,8 @@ func (f *MarkdownFormatter) renderUncoveredLines(buf *bytes.Buffer, r Report) {
 	for _, stats := range filtered {
 		linesBuf := &bytes.Buffer{}
 		CompressUncoveredLines(linesBuf, stats.UncoveredLines)
-		fmt.Fprintf(buf, "| %s | %.1f%% | %s |\n", stats.Name, stats.CoveredPercentageF(), linesBuf.String())
+		fmt.Fprintf(buf, "| %s | %.1f%% | %s |\n",
+			stats.Name, stats.CoveredPercentageF(), linesBuf.String())
 	}
 
 	fmt.Fprintf(buf, "\n</details>\n")

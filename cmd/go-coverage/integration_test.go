@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -59,7 +58,7 @@ func TestCheckSubcommand_FailingThresholds(t *testing.T) {
 	require.Error(t, err)
 
 	var checkErr *CheckFailedError
-	assert.True(t, errors.As(err, &checkErr), "expected CheckFailedError, got: %T", err)
+	assert.ErrorAs(t, err, &checkErr, "expected CheckFailedError, got: %T", err)
 }
 
 //nolint:paralleltest // tests manipulate global state (viper, rootCmd)
@@ -311,7 +310,7 @@ func TestDiffSubcommand_FailingThreshold(t *testing.T) {
 	require.Error(t, err)
 
 	var checkErr *CheckFailedError
-	assert.True(t, errors.As(err, &checkErr), "expected CheckFailedError, got: %T", err)
+	assert.ErrorAs(t, err, &checkErr, "expected CheckFailedError, got: %T", err)
 }
 
 //nolint:paralleltest // tests manipulate global state (viper, rootCmd)
@@ -371,14 +370,14 @@ func TestDiffSubcommand_CSVFormat(t *testing.T) {
 	assert.Contains(t, string(data), "# Diff")
 }
 
-//nolint:paralleltest // tests manipulate global state (viper, rootCmd)
+//nolint:tparallel // tests manipulate global state (viper, rootCmd)
 func TestDiffSubcommand_GithubActionOutput(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test")
 	}
 
 	outputFile := filepath.Join(t.TempDir(), "github_output")
-	require.NoError(t, os.WriteFile(outputFile, nil, 0o644))
+	require.NoError(t, os.WriteFile(outputFile, nil, 0o600))
 	t.Setenv("GITHUB_OUTPUT", outputFile)
 
 	err := executeCmd(

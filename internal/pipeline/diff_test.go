@@ -74,7 +74,7 @@ func TestTotalPercentageDiff(t *testing.T) {
 
 		base := []coverage.Stats{{Name: "foo.go", Total: 10, Covered: 1}}
 		current := []coverage.Stats{{Name: "foo.go", Total: 10, Covered: 8}}
-		assert.Equal(t, 70.0, pipeline.TotalPercentageDiff(current, base))
+		assert.InDelta(t, 70.0, pipeline.TotalPercentageDiff(current, base), 0.001)
 	})
 
 	t.Run("empty base", func(t *testing.T) {
@@ -82,7 +82,7 @@ func TestTotalPercentageDiff(t *testing.T) {
 
 		current := []coverage.Stats{{Name: "foo.go", Total: 10, Covered: 5}}
 		diff := pipeline.TotalPercentageDiff(current, nil)
-		assert.Equal(t, 50.0, diff)
+		assert.InDelta(t, 50.0, diff, 0.001)
 	})
 }
 

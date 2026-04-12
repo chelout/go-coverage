@@ -57,10 +57,10 @@ func TestCoveredPercentageFNR(t *testing.T) {
 	assert.NotEqual(t, 66.7, result)
 
 	// Edge case: Total=0 → 0
-	assert.Equal(t, 0.0, Stats{Total: 0, Covered: 0}.CoveredPercentageFNR())
+	assert.InDelta(t, 0.0, Stats{Total: 0, Covered: 0}.CoveredPercentageFNR(), 0.001)
 
 	// Edge case: Total==Covered → 100
-	assert.Equal(t, 100.0, Stats{Total: 5, Covered: 5}.CoveredPercentageFNR())
+	assert.InDelta(t, 100.0, Stats{Total: 5, Covered: 5}.CoveredPercentageFNR(), 0.001)
 }
 
 func TestStatsSearchMap(t *testing.T) {

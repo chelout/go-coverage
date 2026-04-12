@@ -69,7 +69,7 @@ func TestLoadBreakdown(t *testing.T) {
 		t.Parallel()
 
 		path := filepath.Join(t.TempDir(), "bad.testcoverage")
-		err := os.WriteFile(path, []byte("not valid data"), 0o644)
+		err := os.WriteFile(path, []byte("not valid data"), 0o600)
 		assert.NoError(t, err)
 
 		_, err = pipeline.LoadBreakdown(path)

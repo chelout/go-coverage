@@ -64,8 +64,10 @@ func TestCSVFormatter_FileCoverage(t *testing.T) {
 	f := &report.CSVFormatter{}
 	output := f.Format(r)
 
+	fileHeader := "threshold,pass,name,coverage_%,total_lines,covered_lines,file_threshold"
+
 	assert.Contains(t, output, "# File Coverage")
-	assert.Contains(t, output, "threshold,pass,name,coverage_%,total_lines,covered_lines,file_threshold")
+	assert.Contains(t, output, fileHeader)
 	assert.Contains(t, output, "80,false,pkg/foo.go,92.5,120,111,80")
 	assert.Contains(t, output, "80,false,pkg/bar.go,65.0,200,130,90")
 }
@@ -87,8 +89,10 @@ func TestCSVFormatter_PackageCoverage(t *testing.T) {
 	f := &report.CSVFormatter{}
 	output := f.Format(r)
 
+	pkgHeader := "threshold,pass,name,coverage_%,total_lines,covered_lines,package_threshold"
+
 	assert.Contains(t, output, "# Package Coverage")
-	assert.Contains(t, output, "threshold,pass,name,coverage_%,total_lines,covered_lines,package_threshold")
+	assert.Contains(t, output, pkgHeader)
 	assert.Contains(t, output, "70,true,pkg/foo,88.0,500,440,70")
 }
 
@@ -107,8 +111,10 @@ func TestCSVFormatter_CoverageSection_EmptyBelowThreshold(t *testing.T) {
 	f := &report.CSVFormatter{}
 	output := f.Format(r)
 
+	fileHeader := "threshold,pass,name,coverage_%,total_lines,covered_lines,file_threshold"
+
 	assert.Contains(t, output, "# File Coverage")
-	assert.Contains(t, output, "threshold,pass,name,coverage_%,total_lines,covered_lines,file_threshold")
+	assert.Contains(t, output, fileHeader)
 }
 
 func TestCSVFormatter_UncoveredLines(t *testing.T) {
@@ -192,11 +198,13 @@ func TestCSVFormatter_Diff_WithThreshold(t *testing.T) {
 	f := &report.CSVFormatter{}
 	output := f.Format(r)
 
+	diffHeader := "name,current_coverage_%,current_total,current_covered,base_coverage_%,base_total,base_covered"
+
 	assert.Contains(t, output, "# Diff")
 	assert.Contains(t, output, "threshold,meets_threshold,percentage")
 	assert.Contains(t, output, "0.50,true,0.25")
 	assert.Contains(t, output, "# Diff Changes")
-	assert.Contains(t, output, "name,current_coverage_%,current_total,current_covered,base_coverage_%,base_total,base_covered")
+	assert.Contains(t, output, diffHeader)
 	assert.Contains(t, output, "a.go,85.0,200,170,80.0,180,144")
 }
 
@@ -323,6 +331,7 @@ func TestCSVFormatter_FullReport(t *testing.T) {
 	}
 
 	lastIdx := -1
+
 	for _, section := range sections {
 		idx := strings.Index(output, section)
 		assert.Greater(t, idx, lastIdx, "section %q should appear after previous section", section)

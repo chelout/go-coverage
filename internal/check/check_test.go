@@ -27,7 +27,9 @@ func TestBuildInput(t *testing.T) {
 		},
 		TotalStats:          coverage.Stats{Name: "", Total: 100, Covered: 75},
 		HasBaseBreakdown:    true,
-		Diff:                []coverage.FileCoverageDiff{{Current: coverage.Stats{Name: "f.go", Total: 10, Covered: 8}}},
+		Diff: []coverage.FileCoverageDiff{
+			{Current: coverage.Stats{Name: "f.go", Total: 10, Covered: 8}},
+		},
 		DiffPercentage:      12.5,
 		HasFileOverrides:    true,
 		HasPackageOverrides: true,
@@ -49,7 +51,7 @@ func TestBuildInput(t *testing.T) {
 	assert.Equal(t, analyzeResult.HasBaseBreakdown, input.HasBaseBreakdown)
 	assert.Equal(t, analyzeResult.DiffThreshold, input.DiffThreshold)
 	assert.Equal(t, analyzeResult.MeetsDiffThreshold(), input.MeetsDiffThreshold)
-	assert.Equal(t, analyzeResult.DiffPercentage, input.DiffPercentage)
+	assert.InDelta(t, analyzeResult.DiffPercentage, input.DiffPercentage, 0.001)
 	assert.Equal(t, analyzeResult.Diff, input.Diff)
 }
 

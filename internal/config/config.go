@@ -116,7 +116,7 @@ func (c *Config) Validate() error {
 	return nil
 }
 
-func (c Config) validateThresholdRanges() error {
+func (c *Config) validateThresholdRanges() error {
 	if !inRange(c.Threshold.File) {
 		return fmt.Errorf("file %w", ErrThresholdNotInRange)
 	}

@@ -208,14 +208,16 @@ func TestBuildReport_Annotations(t *testing.T) {
 	})
 }
 
-func TestBuildReport_PackageCoverage(t *testing.T) {
+func TestBuildReport_PackageCoverage(t *testing.T) { //nolint:dupl // same structure as TestBuildReport_FileCoverage but tests package coverage semantics
 	t.Parallel()
 
 	input := report.BuildInput{
-		PackageThreshold:       70,
-		HasPackageOverrides:    false,
-		PackagesBelowThreshold: []coverage.Stats{{Name: "pkg/low", Total: 20, Covered: 10, Threshold: 70}},
-		TotalStats:             coverage.Stats{Total: 100, Covered: 80},
+		PackageThreshold:    70,
+		HasPackageOverrides: false,
+		PackagesBelowThreshold: []coverage.Stats{
+			{Name: "pkg/low", Total: 20, Covered: 10, Threshold: 70},
+		},
+		TotalStats: coverage.Stats{Total: 100, Covered: 80},
 	}
 
 	t.Run("threshold mode - shown when threshold > 0", func(t *testing.T) {
