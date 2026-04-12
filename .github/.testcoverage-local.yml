@@ -1,4 +1,4 @@
-# Config file for go-test-coverage running locally.
+# Config file for go-coverage running locally.
 
 profile: cover.profile
 threshold:

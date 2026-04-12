@@ -1,4 +1,4 @@
-# Config file for go-test-coverage github action.
+# Config file for go-coverage github action.
 
 profile: '' # set via github action
 threshold:

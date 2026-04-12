@@ -18,8 +18,7 @@ Here are the key features and benefits:
 - **Serverless Operation**: No need for external servers, registration, or permissions.
   - Eliminates connectivity or server-related failures.
 - **Data Privacy**: All coverage checks are done locally, so no sensitive information leaks to third parties.
-  - Learn more about [information leakage risks](https://gist.github.com/vladopajic/0b835b28bcfe4a5a22bb0ae20e365266).
-- **Performance**: Lightning-fast execution (e.g., ~1 second on [this repo](https://github.com/vladopajic/go-coverage/actions/runs/19500646271/job/55814181873)).
+- **Performance**: Lightning-fast execution.
 - **Versatility**: Can be used both locally and in CI pipelines.
 - **Customizable**: Extensive configuration options to fit any project's needs.
 - **Coverage Diff**: Detailed comparison of code coverage changes relative to the base branch.
@@ -378,8 +377,7 @@ go tool cover -html=cover.out -o=cover.html
 
 ## Support the Project
 
-`go-coverage` is freely available for all users. If your organization benefits from this tool, especially if you've transitioned from a paid coverage service, consider [sponsoring the project](https://github.com/sponsors/vladopajic). 
-Your sponsorship will help sustain development, introduce new features, and maintain high-quality support. Every contribution directly impacts the future growth and stability of this project.
+`go-coverage` is freely available for all users.
 
 Love this project? Give the repository a star to help it gain visibility!
 
