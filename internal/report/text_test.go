@@ -9,6 +9,8 @@ import (
 	"github.com/chelout/go-coverage/internal/report"
 )
 
+const diffThreshold = 0.5
+
 func TestTextFormatter_AllPass(t *testing.T) {
 	t.Parallel()
 
@@ -93,7 +95,7 @@ func TestTextFormatter_UncoveredLines(t *testing.T) {
 func TestTextFormatter_Diff(t *testing.T) {
 	t.Parallel()
 
-	thr := 0.5
+	thr := diffThreshold
 	r := report.Report{
 		TotalCoverage: coverage.Stats{Total: 100, Covered: 80},
 		Diff: &report.DiffSection{

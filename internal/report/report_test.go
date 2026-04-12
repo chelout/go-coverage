@@ -43,7 +43,7 @@ func TestReport_HasSection(t *testing.T) {
 	t.Run("report with diff section", func(t *testing.T) {
 		t.Parallel()
 
-		thr := 0.5
+		thr := diffThreshold
 		r := report.Report{
 			Diff: &report.DiffSection{
 				Threshold:      &thr,

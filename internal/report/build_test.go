@@ -114,7 +114,7 @@ func TestBuildReport_Diff(t *testing.T) {
 
 	withBase := report.BuildInput{
 		HasBaseBreakdown:   true,
-		DiffThreshold:      ptr(0.5),
+		DiffThreshold:      ptr(diffThreshold),
 		DiffPercentage:     1.0,
 		MeetsDiffThreshold: true,
 		Diff: []coverage.FileCoverageDiff{

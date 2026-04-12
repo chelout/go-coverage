@@ -178,7 +178,7 @@ func TestCSVFormatter_Annotations(t *testing.T) {
 func TestCSVFormatter_Diff_WithThreshold(t *testing.T) {
 	t.Parallel()
 
-	threshold := 0.5
+	threshold := diffThreshold
 
 	r := report.Report{
 		TotalCoverage: coverage.Stats{Total: 100, Covered: 80},
@@ -257,7 +257,7 @@ func TestCSVFormatter_Diff_NilBase(t *testing.T) {
 func TestCSVFormatter_Diff_NoChanges(t *testing.T) {
 	t.Parallel()
 
-	threshold := 0.5
+	threshold := diffThreshold
 
 	r := report.Report{
 		TotalCoverage: coverage.Stats{Total: 100, Covered: 80},
@@ -280,7 +280,7 @@ func TestCSVFormatter_Diff_NoChanges(t *testing.T) {
 func TestCSVFormatter_FullReport(t *testing.T) {
 	t.Parallel()
 
-	threshold := 0.5
+	threshold := diffThreshold
 
 	r := report.Report{
 		Pass:          false,
