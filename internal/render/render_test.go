@@ -17,8 +17,8 @@ const sampleMarkdown = `## Coverage Report
 
 | File | Uncovered | Current | Base |
 |------|-----------|---------|------|
-| cmd/go-test-coverage/breakdown.go | 5 | 80.8% (21/26) | 46.2% (12/26) |
-| cmd/go-test-coverage/check.go | 16 | 79.7% (63/79) | 29.1% (23/79) |
+| cmd/go-coverage/breakdown.go | 5 | 80.8% (21/26) | 46.2% (12/26) |
+| cmd/go-coverage/check.go | 16 | 79.7% (63/79) | 29.1% (23/79) |
 `
 
 func TestRenderMarkdown_RendersTable(t *testing.T) {

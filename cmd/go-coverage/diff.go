@@ -1,4 +1,4 @@
-// cmd/go-test-coverage/diff.go
+// cmd/go-coverage/diff.go
 package main
 
 import (

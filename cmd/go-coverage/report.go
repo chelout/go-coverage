@@ -1,4 +1,4 @@
-// cmd/go-test-coverage/report.go
+// cmd/go-coverage/report.go
 package main
 
 import (

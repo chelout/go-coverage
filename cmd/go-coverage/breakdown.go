@@ -1,4 +1,4 @@
-// cmd/go-test-coverage/breakdown.go
+// cmd/go-coverage/breakdown.go
 package main
 
 import (
