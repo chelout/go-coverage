@@ -1,6 +1,10 @@
 cover.profile
 cover.html
+cover.out
+cover_*.out
 /.idea
 .worktrees/
 /build
 .DS_Store
+base
+breakdown
