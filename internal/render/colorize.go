@@ -30,7 +30,7 @@ var (
 // Relative indicator on Current column:
 //   - ↑ if Current > Base
 //   - ↓ if Current < Base
-func ColorizeDiffTable(rendered string) string {
+func ColorizeDiffTable(rendered string) string { //nolint:gocognit // string transformation with clear linear flow
 	lines := strings.Split(rendered, "\n")
 
 	currentCol, baseCol := -1, -1

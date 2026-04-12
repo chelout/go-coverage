@@ -1,7 +1,6 @@
 package render_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -21,10 +20,10 @@ const sampleMarkdown = `## Coverage Report
 | cmd/go-coverage/check.go | 16 | 79.7% (63/79) | 29.1% (23/79) |
 `
 
-func TestRenderMarkdown_RendersTable(t *testing.T) {
+func TestMarkdown_RendersTable(t *testing.T) {
 	t.Parallel()
 
-	result := render.RenderMarkdown(sampleMarkdown, false)
+	result := render.Markdown(sampleMarkdown, false)
 
 	// Glamour renders markdown tables with box-drawing or styled characters.
 	// The raw markdown pipe-dash separator should be gone.
@@ -34,19 +33,19 @@ func TestRenderMarkdown_RendersTable(t *testing.T) {
 	assert.Contains(t, result, "breakdown.go")
 }
 
-func TestRenderMarkdown_ReplacesEmoji(t *testing.T) {
+func TestMarkdown_ReplacesEmoji(t *testing.T) {
 	t.Parallel()
 
-	result := render.RenderMarkdown(sampleMarkdown, false)
+	result := render.Markdown(sampleMarkdown, false)
 
 	assert.Contains(t, result, "✅")
 	assert.NotContains(t, result, ":white_check_mark:")
 }
 
-func TestRenderMarkdown_NoColor(t *testing.T) {
+func TestMarkdown_NoColor(t *testing.T) {
 	t.Parallel()
 
-	result := render.RenderMarkdown(sampleMarkdown, true)
+	result := render.Markdown(sampleMarkdown, true)
 
 	// No ANSI escape sequences when noColor is true
 	assert.NotContains(t, result, "\x1b[")
@@ -55,10 +54,10 @@ func TestRenderMarkdown_NoColor(t *testing.T) {
 	assert.Contains(t, result, "breakdown.go")
 }
 
-func TestRenderMarkdown_EmptyInput(t *testing.T) {
+func TestMarkdown_EmptyInput(t *testing.T) {
 	t.Parallel()
 
-	result := render.RenderMarkdown("", false)
+	result := render.Markdown("", false)
 
-	assert.Equal(t, "", strings.TrimSpace(result))
+	assert.Empty(t, result)
 }

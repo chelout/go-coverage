@@ -12,10 +12,10 @@ import (
 )
 
 const (
-	testdataDir  = "../../testdata/"
-	testProfile  = testdataDir + "ok.profile"
+	testdataDir   = "../../testdata/"
+	testProfile   = testdataDir + "ok.profile"
 	testSourceDir = "../../"
-	testBaseline = testdataDir + "breakdown_ok.testcoverage"
+	testBaseline  = testdataDir + "breakdown_ok.testcoverage"
 )
 
 // executeCmd runs rootCmd with given args after resetting viper.

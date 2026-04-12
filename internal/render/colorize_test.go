@@ -99,10 +99,15 @@ func TestColorizeDiffTable_WithANSI(t *testing.T) {
 	ansi := "\x1b[38;5;252m"
 	reset := "\x1b[0m"
 
+	headerRow := " " + ansi + "File" + reset + "   │ " + ansi + "Current" + reset + "      │ " + ansi + "Base" + reset + "         "
+	dataRow := " " + ansi + "foo.go" + reset + " │ " +
+		ansi + "80.0% " + reset + ansi + "(8/10)" + reset +
+		" │ " + ansi + "40.0% " + reset + ansi + "(4/10)" + reset + " "
+
 	input := strings.Join([]string{
-		" " + ansi + "File" + reset + "   │ " + ansi + "Current" + reset + "      │ " + ansi + "Base" + reset + "         ",
+		headerRow,
 		"────────┼──────────────┼──────────────",
-		" " + ansi + "foo.go" + reset + " │ " + ansi + "80.0% " + reset + ansi + "(8/10)" + reset + " │ " + ansi + "40.0% " + reset + ansi + "(4/10)" + reset + " ",
+		dataRow,
 	}, "\n")
 
 	result := render.ColorizeDiffTable(input)

@@ -3,6 +3,8 @@ package render
 import "strings"
 
 // emojiMap maps GitHub markdown shortcodes to unicode emoji.
+//
+//nolint:gochecknoglobals // package-level lookup table
 var emojiMap = map[string]string{
 	":white_check_mark:": "✅",
 	":x:":                "❌",

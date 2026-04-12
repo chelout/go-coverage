@@ -39,14 +39,19 @@ func (f *CSVFormatter) renderSummary(buf *bytes.Buffer, r Report) {
 	)
 }
 
-func (f *CSVFormatter) renderCoverageSection(buf *bytes.Buffer, sectionName string, thresholdCol string, s *CoverageSection) {
+func (f *CSVFormatter) renderCoverageSection(
+	buf *bytes.Buffer, sectionName string, thresholdCol string, s *CoverageSection,
+) {
 	if s == nil {
 		return
 	}
 
-	header := []string{"threshold", "pass", "name", "coverage_%", "total_lines", "covered_lines", thresholdCol}
+	header := []string{
+		"threshold", "pass", "name", "coverage_%", "total_lines", "covered_lines", thresholdCol,
+	}
 
 	var rows [][]string
+
 	for _, st := range s.BelowThreshold {
 		rows = append(rows, []string{
 			strconv.Itoa(s.Threshold),
@@ -71,6 +76,7 @@ func (f *CSVFormatter) renderUncoveredLines(buf *bytes.Buffer, stats []coverage.
 	header := []string{"name", "coverage_%", "uncovered_lines"}
 
 	var rows [][]string
+
 	for _, s := range stats {
 		if len(s.UncoveredLines) == 0 {
 			continue
@@ -98,6 +104,7 @@ func (f *CSVFormatter) renderAnnotations(buf *bytes.Buffer, stats []coverage.Sta
 	header := []string{"name", "line_numbers"}
 
 	var rows [][]string
+
 	for _, s := range stats {
 		if len(s.AnnotationsWithoutComments) == 0 {
 			continue
@@ -144,6 +151,7 @@ func (f *CSVFormatter) renderDiff(buf *bytes.Buffer, d *DiffSection) {
 	}
 
 	var rows [][]string
+
 	for _, ch := range d.Changes {
 		row := []string{
 			ch.Current.Name,

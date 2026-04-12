@@ -35,8 +35,8 @@ func TestJSONFormatter_FullReport(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, false, parsed["pass"])
-	assert.NotNil(t, parsed["total_coverage"])
-	assert.NotNil(t, parsed["file_coverage"])
+	assert.NotNil(t, parsed["totalCoverage"])
+	assert.NotNil(t, parsed["fileCoverage"])
 }
 
 func TestJSONFormatter_OmitsNilSections(t *testing.T) {
@@ -55,9 +55,9 @@ func TestJSONFormatter_OmitsNilSections(t *testing.T) {
 	err := json.Unmarshal([]byte(output), &parsed)
 	require.NoError(t, err)
 
-	assert.Nil(t, parsed["file_coverage"])
-	assert.Nil(t, parsed["package_coverage"])
-	assert.Nil(t, parsed["uncovered_lines"])
+	assert.Nil(t, parsed["fileCoverage"])
+	assert.Nil(t, parsed["packageCoverage"])
+	assert.Nil(t, parsed["uncoveredLines"])
 	assert.Nil(t, parsed["diff"])
 	assert.Nil(t, parsed["annotations"])
 }

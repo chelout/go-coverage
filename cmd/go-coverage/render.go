@@ -24,5 +24,5 @@ func renderForTerminal(output string, cfg report.OutputConfig) string {
 		return output
 	}
 
-	return render.RenderMarkdown(output, noColor)
+	return render.Markdown(output, noColor)
 }

@@ -22,18 +22,14 @@ var reportCmd = &cobra.Command{ //nolint:gochecknoglobals // cobra pattern
 	RunE:  runReport,
 }
 
-func runReport(cmd *cobra.Command, _ []string) error { //nolint:cyclop // orchestration function
+func runReport(cmd *cobra.Command, _ []string) error { //nolint:cyclop,funlen // orchestration function
 	// Bind local flags to viper (must be done here, not init, to avoid cross-subcommand collisions)
 	flags := cmd.Flags()
 
-	//nolint:errcheck // flag bindings always succeed
-	viper.BindPFlag("breakdown-file-name", flags.Lookup("breakdown-file-name"))
-	viper.BindPFlag("output.format", flags.Lookup("output-format"))
-	viper.BindPFlag("output.file-name", flags.Lookup("output-file-name"))
-	viper.BindPFlag( //nolint:errcheck // flag bindings always succeed
-		"diff.base-breakdown-file-name",
-		flags.Lookup("diff-base-breakdown-file-name"),
-	)
+	_ = viper.BindPFlag("breakdown-file-name", flags.Lookup("breakdown-file-name"))
+	_ = viper.BindPFlag("output.format", flags.Lookup("output-format"))
+	_ = viper.BindPFlag("output.file-name", flags.Lookup("output-file-name"))
+	_ = viper.BindPFlag("diff.base-breakdown-file-name", flags.Lookup("diff-base-breakdown-file-name"))
 
 	cfg, err := parseConfig()
 	if err != nil {

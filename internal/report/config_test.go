@@ -46,7 +46,9 @@ func TestOutputConfig_ApplyDefaults_PreservesExisting(t *testing.T) {
 func TestOutputConfig_Validate_ValidCombinations(t *testing.T) {
 	t.Parallel()
 
-	formats := []report.Format{report.FormatText, report.FormatMarkdown, report.FormatJSON, report.FormatCSV}
+	formats := []report.Format{
+		report.FormatText, report.FormatMarkdown, report.FormatJSON, report.FormatCSV,
+	}
 
 	for _, f := range formats {
 		cfg := report.OutputConfig{

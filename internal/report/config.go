@@ -63,7 +63,9 @@ func (c *OutputConfig) ApplyDefaults() {
 
 // Validate checks that all OutputConfig values are valid.
 func (c *OutputConfig) Validate() error {
-	validFormats := map[Format]bool{FormatText: true, FormatMarkdown: true, FormatJSON: true, FormatCSV: true}
+	validFormats := map[Format]bool{
+		FormatText: true, FormatMarkdown: true, FormatJSON: true, FormatCSV: true,
+	}
 	if !validFormats[c.Format] {
 		return fmt.Errorf("invalid output format: %s", c.Format)
 	}

@@ -25,22 +25,18 @@ var checkCmd = &cobra.Command{ //nolint:gochecknoglobals // cobra pattern
 	RunE:  runCheck,
 }
 
-func runCheck(cmd *cobra.Command, _ []string) error { //nolint:maintidx // orchestration function
+func runCheck(cmd *cobra.Command, _ []string) error { //nolint:maintidx,funlen // orchestration function
 	// Bind local flags to viper (must be done here, not init, to avoid cross-subcommand collisions)
 	flags := cmd.Flags()
 
-	//nolint:errcheck // flag bindings always succeed
-	viper.BindPFlag("github-action-output", flags.Lookup("github-action-output"))
-	viper.BindPFlag("threshold.file", flags.Lookup("threshold-file"))
-	viper.BindPFlag("threshold.package", flags.Lookup("threshold-package"))
-	viper.BindPFlag("threshold.total", flags.Lookup("threshold-total"))
-	viper.BindPFlag("breakdown-file-name", flags.Lookup("breakdown-file-name"))
-	viper.BindPFlag("output.format", flags.Lookup("output-format"))
-	viper.BindPFlag("output.file-name", flags.Lookup("output-file-name"))
-	viper.BindPFlag( //nolint:errcheck // flag bindings always succeed
-		"diff.base-breakdown-file-name",
-		flags.Lookup("diff-base-breakdown-file-name"),
-	)
+	_ = viper.BindPFlag("github-action-output", flags.Lookup("github-action-output"))
+	_ = viper.BindPFlag("threshold.file", flags.Lookup("threshold-file"))
+	_ = viper.BindPFlag("threshold.package", flags.Lookup("threshold-package"))
+	_ = viper.BindPFlag("threshold.total", flags.Lookup("threshold-total"))
+	_ = viper.BindPFlag("breakdown-file-name", flags.Lookup("breakdown-file-name"))
+	_ = viper.BindPFlag("output.format", flags.Lookup("output-format"))
+	_ = viper.BindPFlag("output.file-name", flags.Lookup("output-file-name"))
+	_ = viper.BindPFlag("diff.base-breakdown-file-name", flags.Lookup("diff-base-breakdown-file-name"))
 
 	cfg, err := parseConfig()
 	if err != nil {
