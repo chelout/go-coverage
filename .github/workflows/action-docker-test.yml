@@ -43,4 +43,8 @@ jobs:
   test:
     name: docker test steps
     needs: build-dev-image
+    permissions:
+      packages: read
+      contents: read
     uses: ./.github/workflows/action-test-steps.yml
+    secrets: inherit

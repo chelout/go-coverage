@@ -392,6 +392,7 @@ func TestDiffSubcommand_GithubActionOutput(t *testing.T) {
 
 	data, err := os.ReadFile(outputFile)
 	require.NoError(t, err)
+
 	content := string(data)
 	assert.Contains(t, content, "total-coverage=")
 	assert.Contains(t, content, "report=")
