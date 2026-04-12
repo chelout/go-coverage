@@ -25,8 +25,8 @@ func TestBuildInput(t *testing.T) {
 		FilesWithMissingExplanations: []coverage.Stats{
 			{Name: "missing.go", Total: 10, Covered: 10, AnnotationsWithoutComments: []int{3}},
 		},
-		TotalStats:          coverage.Stats{Name: "", Total: 100, Covered: 75},
-		HasBaseBreakdown:    true,
+		TotalStats:       coverage.Stats{Name: "", Total: 100, Covered: 75},
+		HasBaseBreakdown: true,
 		Diff: []coverage.FileCoverageDiff{
 			{Current: coverage.Stats{Name: "f.go", Total: 10, Covered: 8}},
 		},

@@ -22,15 +22,16 @@ var diffCmd = &cobra.Command{ //nolint:gochecknoglobals // cobra pattern
 	RunE:  runDiff,
 }
 
-func runDiff(cmd *cobra.Command, _ []string) error { //nolint:cyclop,funlen // orchestration function
+//nolint:cyclop,funlen,maintidx // orchestration function
+func runDiff(cmd *cobra.Command, _ []string) error {
 	// Bind local flags to viper (must be done here, not init, to avoid cross-subcommand collisions)
 	flags := cmd.Flags()
 
-	_ = viper.BindPFlag("diff.base", flags.Lookup("base"))
-	_ = viper.BindPFlag("diff.threshold", flags.Lookup("threshold"))
-	_ = viper.BindPFlag("github-action-output", flags.Lookup("github-action-output"))
-	_ = viper.BindPFlag("output.format", flags.Lookup("output-format"))
-	_ = viper.BindPFlag("output.file-name", flags.Lookup("output-file-name"))
+	bindFlag("diff.base", flags.Lookup("base"))
+	bindFlag("diff.threshold", flags.Lookup("threshold"))
+	bindFlag("github-action-output", flags.Lookup("github-action-output"))
+	bindFlag("output.format", flags.Lookup("output-format"))
+	bindFlag("output.file-name", flags.Lookup("output-file-name"))
 
 	cfg, err := parseConfig()
 	if err != nil {

@@ -198,7 +198,8 @@ func TestCSVFormatter_Diff_WithThreshold(t *testing.T) {
 	f := &report.CSVFormatter{}
 	output := f.Format(r)
 
-	diffHeader := "name,current_coverage_%,current_total,current_covered,base_coverage_%,base_total,base_covered"
+	diffHeader := "name,current_coverage_%,current_total," +
+		"current_covered,base_coverage_%,base_total,base_covered"
 
 	assert.Contains(t, output, "# Diff")
 	assert.Contains(t, output, "threshold,meets_threshold,percentage")

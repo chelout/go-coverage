@@ -9,7 +9,6 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 	"go.uber.org/zap"
 
 	"github.com/chelout/go-coverage/internal/check"
@@ -25,18 +24,19 @@ var checkCmd = &cobra.Command{ //nolint:gochecknoglobals // cobra pattern
 	RunE:  runCheck,
 }
 
-func runCheck(cmd *cobra.Command, _ []string) error { //nolint:maintidx,funlen // orchestration function
+//nolint:maintidx,funlen // orchestration function
+func runCheck(cmd *cobra.Command, _ []string) error {
 	// Bind local flags to viper (must be done here, not init, to avoid cross-subcommand collisions)
 	flags := cmd.Flags()
 
-	_ = viper.BindPFlag("github-action-output", flags.Lookup("github-action-output"))
-	_ = viper.BindPFlag("threshold.file", flags.Lookup("threshold-file"))
-	_ = viper.BindPFlag("threshold.package", flags.Lookup("threshold-package"))
-	_ = viper.BindPFlag("threshold.total", flags.Lookup("threshold-total"))
-	_ = viper.BindPFlag("breakdown-file-name", flags.Lookup("breakdown-file-name"))
-	_ = viper.BindPFlag("output.format", flags.Lookup("output-format"))
-	_ = viper.BindPFlag("output.file-name", flags.Lookup("output-file-name"))
-	_ = viper.BindPFlag("diff.base-breakdown-file-name", flags.Lookup("diff-base-breakdown-file-name"))
+	bindFlag("github-action-output", flags.Lookup("github-action-output"))
+	bindFlag("threshold.file", flags.Lookup("threshold-file"))
+	bindFlag("threshold.package", flags.Lookup("threshold-package"))
+	bindFlag("threshold.total", flags.Lookup("threshold-total"))
+	bindFlag("breakdown-file-name", flags.Lookup("breakdown-file-name"))
+	bindFlag("output.format", flags.Lookup("output-format"))
+	bindFlag("output.file-name", flags.Lookup("output-file-name"))
+	bindFlag("diff.base-breakdown-file-name", flags.Lookup("diff-base-breakdown-file-name"))
 
 	cfg, err := parseConfig()
 	if err != nil {

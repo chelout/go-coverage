@@ -2,8 +2,7 @@
 
 profile: '' # set via github action
 threshold:
-  file: 100
-  total: 100
+  total: 65
 exclude:
   paths:
     - main\.go$

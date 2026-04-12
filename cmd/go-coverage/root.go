@@ -5,6 +5,7 @@ import (
 
 	"github.com/go-viper/mapstructure/v2"
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
 
 	"github.com/chelout/go-coverage/internal/config"
@@ -33,6 +34,11 @@ var rootCmd = &cobra.Command{ //nolint:gochecknoglobals // cobra pattern
 		return nil
 	},
 	// No RunE — root command shows help when no subcommand is given.
+}
+
+// bindFlag binds a cobra flag to a viper key.
+func bindFlag(key string, f *pflag.Flag) {
+	viper.BindPFlag(key, f) //nolint:errcheck // always succeeds for registered flags
 }
 
 // parseConfig unmarshals viper state into a Config struct.

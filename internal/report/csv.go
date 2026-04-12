@@ -120,6 +120,7 @@ func (f *CSVFormatter) renderAnnotations(buf *bytes.Buffer, stats []coverage.Sta
 	writeCSVSection(buf, "Annotations", header, rows)
 }
 
+//nolint:maintidx // CSV rendering with straightforward field iteration
 func (f *CSVFormatter) renderDiff(buf *bytes.Buffer, d *DiffSection) {
 	if d == nil {
 		return

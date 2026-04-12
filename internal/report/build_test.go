@@ -9,6 +9,7 @@ import (
 	"github.com/chelout/go-coverage/internal/report"
 )
 
+//nolint:dupl // tests file vs package coverage with same structure
 func TestBuildReport_FileCoverage(t *testing.T) {
 	t.Parallel()
 
@@ -208,7 +209,8 @@ func TestBuildReport_Annotations(t *testing.T) {
 	})
 }
 
-func TestBuildReport_PackageCoverage(t *testing.T) { //nolint:dupl // same structure as TestBuildReport_FileCoverage but tests package coverage semantics
+//nolint:dupl // tests package vs file coverage with same structure
+func TestBuildReport_PackageCoverage(t *testing.T) {
 	t.Parallel()
 
 	input := report.BuildInput{

@@ -370,7 +370,6 @@ func TestDiffSubcommand_CSVFormat(t *testing.T) {
 	assert.Contains(t, string(data), "# Diff")
 }
 
-//nolint:tparallel // tests manipulate global state (viper, rootCmd)
 func TestDiffSubcommand_GithubActionOutput(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test")
