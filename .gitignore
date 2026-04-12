@@ -1,0 +1,6 @@
+cover.profile
+cover.html
+/.idea
+.worktrees/
+/build
+.DS_Store

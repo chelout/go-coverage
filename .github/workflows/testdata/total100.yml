@@ -1,0 +1,7 @@
+# This file is used for integration tests
+
+profile: cover.out
+threshold:
+  file: 0
+  package: 0
+  total: 100

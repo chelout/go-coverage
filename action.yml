@@ -1,0 +1,99 @@
+name: go-test-coverage
+author: vladopajic
+description: go-test-coverage is a tool designed to report issues when test coverage falls below a specified threshold.
+branding:
+  icon: 'code'
+  color: 'blue'
+  
+inputs:
+  # Config
+  config:
+    description: Path to the configuration file (.testcoverage.yml), which defines test coverage settings and thresholds.
+    required: false
+    default: ""
+    type: string
+  source-dir:
+    description: Sets relative path to source files.
+    required: false
+    default: ""
+    type: string
+  debug:
+    description: Prints additional debugging output when running action.
+    required: false
+    default: false
+    type: boolean
+
+  # Individual properties
+  profile:
+    description: Path to the coverage profile file. Overrides value from configuration.
+    required: false
+    default: ""
+    type: string
+  threshold-file:
+    description: Minimum coverage percentage required for individual files. Overrides value from configuration.
+    required: false
+    default: -1
+    type: number
+  threshold-package:
+    description: Minimum coverage percentage required for each package. Overrides value from configuration.
+    required: false
+    default: -1
+    type: number
+  threshold-total:
+    description: Minimum overall project coverage percentage required. Overrides value from configuration.
+    required: false
+    default: -1
+    type: number
+
+  breakdown-file-name:
+    description: File name of go-test-coverage breakdown file, which can be used to analyze coverage difference. Overrides value from configuration.
+    required: false
+    default: ""
+    type: string
+
+  diff-base-breakdown-file-name:
+    description: File name of go-test-coverage breakdown file used to calculate coverage difference from current (head).
+    required: false
+    default: ""
+    type: string
+
+  output-format:
+    description: Output format (text, markdown, json). Overrides value from configuration.
+    required: false
+    default: ""
+    type: string
+  output-file-name:
+    description: Save report to this file. Overrides value from configuration.
+    required: false
+    default: ""
+    type: string
+
+  version:
+    description: Not used by docker action. Accepted for interface compatibility with source action.
+    required: false
+    default: ''
+    type: string
+
+outputs:
+  total-coverage:
+    description: Integer value in the range [0-100], representing the overall project test coverage percentage.
+  report:
+    description: JSON-encoded string containing the detailed test coverage report.
+
+runs:
+  using: docker
+  # TOOL_VERSION: when changing version update version in other places
+  image: docker://ghcr.io/vladopajic/go-test-coverage:v2.18.4
+  entrypoint: /docker-entrypoint.sh
+  env:
+    INPUT_CONFIG: ${{ inputs.config }}
+    INPUT_PROFILE: ${{ inputs.profile }}
+    INPUT_SOURCE_DIR: ${{ inputs.source-dir }}
+    INPUT_DEBUG: ${{ inputs.debug }}
+    INPUT_THRESHOLD_FILE: ${{ inputs.threshold-file }}
+    INPUT_THRESHOLD_PACKAGE: ${{ inputs.threshold-package }}
+    INPUT_THRESHOLD_TOTAL: ${{ inputs.threshold-total }}
+    INPUT_BREAKDOWN_FILE_NAME: ${{ inputs.breakdown-file-name }}
+    INPUT_DIFF_BASE_BREAKDOWN_FILE_NAME: ${{ inputs.diff-base-breakdown-file-name }}
+    INPUT_OUTPUT_FORMAT: ${{ inputs.output-format }}
+    INPUT_OUTPUT_FILE_NAME: ${{ inputs.output-file-name }}

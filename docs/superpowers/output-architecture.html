@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Output Architecture — go-test-coverage</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { htmlLabels: true, curve: 'basis', useMaxWidth: true } });
+</script>
+<style>
+  body {
+    background: #0f0f1a;
+    color: #e0e0e0;
+    font-family: 'Inter', system-ui, sans-serif;
+    margin: 0 auto;
+    padding: 24px 32px;
+    max-width: 1400px;
+  }
+  h1 { color: #8be9fd; font-size: 1.5rem; margin-bottom: 4px; }
+  h2 { color: #bd93f9; font-size: 1.15rem; margin-top: 36px; margin-bottom: 8px; }
+  .subtitle { color: #6272a4; font-size: 0.9rem; margin-bottom: 20px; }
+  .diagram-container {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 12px 0;
+    overflow-x: auto;
+  }
+  .note {
+    background: #1a1a2e;
+    border-left: 3px solid #bd93f9;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 0.85rem;
+    border-radius: 0 6px 6px 0;
+  }
+  .layer-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .tag-filter { background: #e74c3c22; color: #e74c3c; border: 1px solid #e74c3c44; }
+  .tag-format { background: #9b59b622; color: #9b59b6; border: 1px solid #9b59b644; }
+  .tag-emit { background: #e67e2222; color: #e67e22; border: 1px solid #e67e2244; }
+  .tag-deliver { background: #27ae6022; color: #27ae60; border: 1px solid #27ae6044; }
+  .tag-model { background: #3498db22; color: #3498db; border: 1px solid #3498db44; }
+</style>
+</head>
+<body>
+
+<h1>Output System Architecture — 4-Layer Pipeline</h1>
+<p class="subtitle">go-test-coverage — separating "what to show" from "how to show it"</p>
+
+<h2>1. Full Pipeline Overview</h2>
+<div class="note">
+  <span class="layer-tag tag-model">MODEL</span> AnalyzeResult — raw analysis data<br>
+  <span class="layer-tag tag-filter">FILTER</span> BuildReport() — decides what to show (once)<br>
+  <span class="layer-tag tag-format">FORMAT</span> Formatter — decides how to render (per format)<br>
+  <span class="layer-tag tag-emit">EMIT</span> Emitter — CI annotations side-channel<br>
+  <span class="layer-tag tag-deliver">DELIVER</span> Delivery — puts output in the right place
+</div>
+<div class="diagram-container">
+<pre class="mermaid">
+flowchart TB
+  subgraph INPUT["Input"]
+    direction LR
+    CLI["CLI args"]
+    YML[".testcoverage.yml"]
+    GA_IN["Action inputs"]
+  end
+
+  subgraph ANALYSIS["Analysis — unchanged"]
+    GEN["GenerateCoverageStats()"]
+    AN["Analyze()"]
+    AR["AnalyzeResult"]
+  end
+
+  subgraph FILTER["Filter Layer — one place for visibility logic"]
+    OC["OutputConfig"]
+    BR["BuildReport(result, outputCfg)"]
+    RP["Report — view model, only visible sections"]
+  end
+
+  subgraph FORMAT["Format Layer — pure transformation"]
+    TF["TextFormatter"]
+    MF["MarkdownFormatter"]
+    JF["JSONFormatter"]
+  end
+
+  subgraph EMIT["Emit Layer — CI side-channel"]
+    GAE["GithubActionEmitter — ::error / ::warning"]
+  end
+
+  subgraph DELIVER["Delivery Layer"]
+    STDOUT["stdout"]
+    FILE_MD["markdown file"]
+    FILE_JSON["json file"]
+    GA_OUT["GITHUB_OUTPUT"]
+  end
+
+  CLI & YML & GA_IN --> GEN
+  GEN --> AN
+  AN --> AR
+
+  AR --> BR
+  OC --> BR
+  BR --> RP
+
+  RP --> TF & MF & JF
+  RP --> GAE
+
+  TF -->|always| STDOUT
+  MF -->|if enabled| STDOUT
+  MF -->|if file set| FILE_MD
+  JF -->|if enabled| STDOUT
+  JF -->|if file set| FILE_JSON
+  GAE -->|if ga-output| STDOUT
+
+  MF -->|preferred| GA_OUT
+  TF -->|fallback| GA_OUT
+
+  style INPUT fill:#ecf0f1,stroke:#95a5a6
+  style ANALYSIS fill:#eaf2f8,stroke:#4a90d9
+  style FILTER fill:#fdf2e9,stroke:#e74c3c
+  style FORMAT fill:#f4ecf7,stroke:#9b59b6
+  style EMIT fill:#fef5e7,stroke:#e67e22
+  style DELIVER fill:#eafaf1,stroke:#27ae60
+</pre>
+</div>
+
+<h2>2. Report — the View Model</h2>
+<div class="note">Report contains only what should be displayed. nil section = not shown. Formatters don't decide visibility — they just render what's present.</div>
+<div class="diagram-container">
+<pre class="mermaid">
+classDiagram
+  class Report {
+    +bool Pass
+    +Stats TotalCoverage
+    +*CoverageSection FileCoverage
+    +*CoverageSection PackageCoverage
+    +[]Stats UncoveredLines
+    +*DiffSection Diff
+    +[]Stats Annotations
+  }
+
+  class CoverageSection {
+    +int Threshold
+    +bool HasOverrides
+    +bool Pass
+    +[]Stats BelowThreshold
+  }
+
+  class DiffSection {
+    +*float64 Threshold
+    +bool MeetsThreshold
+    +float64 Percentage
+    +[]FileCoverageDiff Changes
+  }
+
+  Report *-- CoverageSection : FileCoverage
+  Report *-- CoverageSection : PackageCoverage
+  Report *-- DiffSection : Diff
+</pre>
+</div>
+
+<h2>3. BuildReport — filtering logic in one place</h2>
+<div class="note">All visibility decisions happen here. Each section is included or excluded based on OutputConfig + AnalyzeResult state. Formatters never call shouldShow().</div>
+<div class="diagram-container">
+<pre class="mermaid">
+flowchart TB
+  AR["AnalyzeResult"] --> BR["BuildReport(result, outputCfg)"]
+  OC["OutputConfig"] --> BR
+
+  BR --> P["Report.Pass = result.Pass()"]
+  BR --> TC["Report.TotalCoverage = result.TotalStats"]
+
+  BR --> FC{"show-file-coverage?"}
+  FC -->|always| FC_Y["Report.FileCoverage = build section"]
+  FC -->|threshold| FC_T{"threshold > 0 or overrides?"}
+  FC_T -->|yes| FC_Y
+  FC_T -->|no| FC_N["Report.FileCoverage = nil"]
+  FC -->|never| FC_N
+
+  BR --> UL{"show-uncovered-lines?"}
+  UL -->|always| UL_Y["Report.UncoveredLines = filtered stats"]
+  UL -->|on-fail| UL_F{"Pass == false?"}
+  UL_F -->|yes| UL_Y
+  UL_F -->|no| UL_N["Report.UncoveredLines = nil"]
+  UL -->|never| UL_N
+
+  BR --> DI{"show-diff?"}
+  DI -->|always| DI_Y["Report.Diff = build section"]
+  DI -->|auto| DI_A{"HasBaseBreakdown?"}
+  DI_A -->|yes| DI_Y
+  DI_A -->|no| DI_N["Report.Diff = nil"]
+  DI -->|never| DI_N
+
+  style AR fill:#eaf2f8,stroke:#4a90d9
+  style OC fill:#fdf2e9,stroke:#e74c3c
+  style BR fill:#fdf2e9,stroke:#e74c3c
+  style FC_Y fill:#eafaf1,stroke:#27ae60
+  style FC_N fill:#f2f3f4,stroke:#95a5a6
+  style UL_Y fill:#eafaf1,stroke:#27ae60
+  style UL_N fill:#f2f3f4,stroke:#95a5a6
+  style DI_Y fill:#eafaf1,stroke:#27ae60
+  style DI_N fill:#f2f3f4,stroke:#95a5a6
+</pre>
+</div>
+
+<h2>4. Formatter vs Emitter</h2>
+<div class="note">Formatters produce report strings. Emitters produce CI side-effects. Different interfaces, different purposes.</div>
+<div class="diagram-container">
+<pre class="mermaid">
+flowchart LR
+  RP["Report"]
+
+  subgraph FORMATTERS["Formatter interface: Format(Report) string"]
+    direction TB
+    TF["TextFormatter
+    ─────────
+    tabwriter plain text
+    identical to current output"]
+
+    MF["MarkdownFormatter
+    ─────────
+    tables, status icons
+    collapsible details
+    PR-ready"]
+
+    JF["JSONFormatter
+    ─────────
+    json.Marshal
+    structured data
+    machine-readable"]
+  end
+
+  subgraph EMITTERS["Emitter interface: Emit(io.Writer, Report)"]
+    direction TB
+    GAE["GithubActionEmitter
+    ─────────
+    ::error for failures
+    ::warning for near-threshold
+    inline PR annotations"]
+  end
+
+  RP --> FORMATTERS
+  RP --> EMITTERS
+
+  style FORMATTERS fill:#f4ecf7,stroke:#9b59b6
+  style EMITTERS fill:#fef5e7,stroke:#e67e22
+</pre>
+</div>
+
+<h2>5. Delivery — where output goes</h2>
+<div class="note">Delivery is a simple routing step after formatting. Each formatted string goes to one or more targets based on config.</div>
+<div class="diagram-container">
+<pre class="mermaid">
+flowchart LR
+  subgraph FORMATTED["Formatted outputs"]
+    TS["text string"]
+    MS["markdown string"]
+    JS["json string"]
+  end
+
+  subgraph EMITTED["Emitted"]
+    GAS["::error / ::warning lines"]
+  end
+
+  subgraph TARGETS["Delivery targets"]
+    STDOUT["stdout — console / CI log"]
+    FILE1["file — markdown-file-name"]
+    FILE2["file — json-file-name"]
+    GAOUT["GITHUB_OUTPUT — total-coverage + best report"]
+  end
+
+  TS -->|always| STDOUT
+  MS -->|if format enabled| STDOUT
+  MS -->|if file set| FILE1
+  JS -->|if format enabled| STDOUT
+  JS -->|if file set| FILE2
+  GAS -->|if ga-output| STDOUT
+
+  MS -->|preferred for report var| GAOUT
+  TS -->|fallback for report var| GAOUT
+
+  style FORMATTED fill:#f4ecf7,stroke:#9b59b6
+  style EMITTED fill:#fef5e7,stroke:#e67e22
+  style TARGETS fill:#eafaf1,stroke:#27ae60
+</pre>
+</div>
+
+</body>
+</html>

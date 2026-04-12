@@ -1,0 +1,13 @@
+# Config file for go-test-coverage running locally.
+
+profile: cover.profile
+threshold:
+  total: 75
+override:
+- path: badgestorer/github.go$  ## is integration test
+  threshold: 43
+- path: path/path.go$           ## requires windows to be tested
+  threshold: 66
+exclude:
+  paths:
+    - main\.go$

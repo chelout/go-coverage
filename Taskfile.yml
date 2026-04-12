@@ -1,0 +1,165 @@
+version: "3"
+
+vars:
+  COVER_PROFILE: cover.profile
+  BREAKDOWN_FILE: breakdown
+  REPORT_FILE: report.md
+  LOCAL_CONFIG: .github/.testcoverage-local.yml
+  GOLANGCI_LINT_VERSION: v2.11.3
+
+tasks:
+  # ──────────────────────────────────────────────
+  # Development
+  # ──────────────────────────────────────────────
+
+  tidy:
+    desc: Run go mod tidy and go fmt
+    cmds:
+      - go mod tidy
+      - go fmt ./...
+
+  build:
+    desc: Build the binary
+    cmds:
+      - go build -o build/ ./cmd/go-coverage/
+
+  # ──────────────────────────────────────────────
+  # Linting
+  # ──────────────────────────────────────────────
+
+  lint:
+    desc: Run golangci-lint
+    deps: [lint:install]
+    cmds:
+      - golangci-lint run ./...
+
+  lint:install:
+    desc: Install golangci-lint if missing
+    status:
+      - which golangci-lint
+    cmds:
+      - curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(go env GOPATH)/bin {{.GOLANGCI_LINT_VERSION}}
+
+  vulncheck:
+    desc: Check for known vulnerabilities in dependencies
+    cmds:
+      - go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  # ──────────────────────────────────────────────
+  # Testing
+  # ──────────────────────────────────────────────
+
+  test:
+    desc: Run full test suite with race detector and coverage profile
+    cmds:
+      - go test -timeout=20s -race -count=1 -failfast -shuffle=on -coverprofile={{.COVER_PROFILE}} -covermode=atomic -coverpkg=./... ./...
+
+  test:short:
+    desc: Run short tests (10x with race detector, for flaky detection)
+    cmds:
+      - go test -timeout=3s -race -count=10 -failfast -shuffle=on -short ./...
+
+  test:all:
+    desc: Run short + full tests (mirrors Makefile `make test`)
+    cmds:
+      - task: test:short
+      - task: test
+
+  # ──────────────────────────────────────────────
+  # Coverage — subcommands
+  # ──────────────────────────────────────────────
+
+  coverage:check:
+    desc: Check coverage thresholds (exit 1 if not met)
+    deps: [test]
+    cmds:
+      - go run ./cmd/go-coverage/ check --config={{.LOCAL_CONFIG}}
+
+  coverage:report:
+    desc: Generate coverage report (text, always exit 0)
+    deps: [test]
+    cmds:
+      - go run ./cmd/go-coverage/ report -p {{.COVER_PROFILE}} -s .
+
+  coverage:report:markdown:
+    desc: Generate coverage report in markdown format
+    deps: [test]
+    cmds:
+      - go run ./cmd/go-coverage/ report -p {{.COVER_PROFILE}} -s . --output-format=markdown
+
+  coverage:report:file:
+    desc: Generate markdown report and save to file
+    deps: [test]
+    cmds:
+      - go run ./cmd/go-coverage/ report -p {{.COVER_PROFILE}} -s . --output-format=markdown --output-file-name={{.REPORT_FILE}}
+      - echo "Report saved to {{.REPORT_FILE}}"
+
+  coverage:breakdown:
+    desc: Generate coverage breakdown file (snapshot for diff)
+    deps: [test]
+    cmds:
+      - go run ./cmd/go-coverage/ breakdown -p {{.COVER_PROFILE}} -s . -o {{.BREAKDOWN_FILE}}
+      - echo "Breakdown saved to {{.BREAKDOWN_FILE}}"
+
+  coverage:diff:
+    desc: Compare current coverage against baseline breakdown
+    deps: [test]
+    requires:
+      vars: [BASE]
+    cmds:
+      - go run ./cmd/go-coverage/ diff -p {{.COVER_PROFILE}} -s . --base={{.BASE}}
+
+  coverage:diff:threshold:
+    desc: Compare coverage with threshold (exit 1 if regression > threshold)
+    deps: [test]
+    requires:
+      vars: [BASE]
+    vars:
+      THRESHOLD: '{{.THRESHOLD | default "-0.5"}}'
+    cmds:
+      - go run ./cmd/go-coverage/ diff -p {{.COVER_PROFILE}} -s . --base={{.BASE}} --threshold={{.THRESHOLD}}
+
+  coverage:view:
+    desc: Open coverage profile in browser
+    deps: [test]
+    cmds:
+      - go tool cover -html={{.COVER_PROFILE}} -o=cover.html
+      - open cover.html
+
+  # ──────────────────────────────────────────────
+  # Combined workflows
+  # ──────────────────────────────────────────────
+
+  ci:
+    desc: Run full CI pipeline locally (tidy check + lint + test + coverage check)
+    cmds:
+      - task: tidy
+      - task: lint
+      - task: test
+      - go run ./cmd/go-coverage/ check --config={{.LOCAL_CONFIG}}
+
+  ci:full:
+    desc: Full CI pipeline including vulnerability check
+    cmds:
+      - task: tidy
+      - task: lint
+      - task: vulncheck
+      - task: test:all
+      - go run ./cmd/go-coverage/ check --config={{.LOCAL_CONFIG}}
+
+  # ──────────────────────────────────────────────
+  # Diff workflow (snapshot → change → compare)
+  # ──────────────────────────────────────────────
+
+  diff:snapshot:
+    desc: "Step 1: Save current coverage as baseline"
+    deps: [test]
+    cmds:
+      - go run ./cmd/go-coverage/ breakdown -p {{.COVER_PROFILE}} -s . -o {{.BREAKDOWN_FILE}}
+      - echo "Baseline saved to {{.BREAKDOWN_FILE}}. Make changes, then run 'task diff:compare'"
+
+  diff:compare:
+    desc: "Step 2: Run tests and compare against saved baseline"
+    cmds:
+      - task: test
+      - go run ./cmd/go-coverage/ diff -p {{.COVER_PROFILE}} -s . --base={{.BREAKDOWN_FILE}} --output-format=markdown
