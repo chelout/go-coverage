@@ -1,18 +1,16 @@
-# go-test-coverage
+# go-coverage
 
-[![test](https://github.com/vladopajic/go-test-coverage/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/vladopajic/go-test-coverage/actions/workflows/test.yml)
-[![action-test-docker](https://github.com/vladopajic/go-test-coverage/actions/workflows/action-docker-test.yml/badge.svg?branch=main)](https://github.com/vladopajic/go-test-coverage/actions/workflows/action-docker-test.yml)
-[![action-test-source](https://github.com/vladopajic/go-test-coverage/actions/workflows/action-source-test.yml/badge.svg?branch=main)](https://github.com/vladopajic/go-test-coverage/actions/workflows/action-source-test.yml)
-[![lint](https://github.com/vladopajic/go-test-coverage/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/vladopajic/go-test-coverage/actions/workflows/lint.yml)
-[![coverage](https://raw.githubusercontent.com/vladopajic/go-test-coverage/badges/.badges/main/coverage.svg)](/.github/.testcoverage.yml)
-[![Go Report Card](https://goreportcard.com/badge/github.com/vladopajic/go-test-coverage?cache=v1)](https://goreportcard.com/report/github.com/vladopajic/go-test-coverage)
-[![Release](https://img.shields.io/github/release/vladopajic/go-test-coverage.svg?color=%23007ec6)](https://github.com/vladopajic/go-test-coverage/releases/latest)
+[![test](https://github.com/chelout/go-coverage/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/chelout/go-coverage/actions/workflows/test.yml)
+[![action-test-docker](https://github.com/chelout/go-coverage/actions/workflows/action-docker-test.yml/badge.svg?branch=main)](https://github.com/chelout/go-coverage/actions/workflows/action-docker-test.yml)
+[![action-test-source](https://github.com/chelout/go-coverage/actions/workflows/action-source-test.yml/badge.svg?branch=main)](https://github.com/chelout/go-coverage/actions/workflows/action-source-test.yml)
+[![lint](https://github.com/chelout/go-coverage/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/chelout/go-coverage/actions/workflows/lint.yml)
+[![Release](https://img.shields.io/github/release/chelout/go-coverage.svg?color=%23007ec6)](https://github.com/chelout/go-coverage/releases/latest)
 
-![go-test-coverage cover image](https://github.com/user-attachments/assets/2febc74e-7437-4dc6-87a4-0ca47f8e714e)
+![go-coverage cover image](https://github.com/user-attachments/assets/2febc74e-7437-4dc6-87a4-0ca47f8e714e)
 
-`go-test-coverage` is a tool designed to report issues when test coverage falls below a specified threshold, ensuring higher code quality and preventing regressions in test coverage over time.
+`go-coverage` is a tool designed to report issues when test coverage falls below a specified threshold, ensuring higher code quality and preventing regressions in test coverage over time.
 
-## Why Use go-test-coverage?
+## Why Use go-coverage?
 
 Here are the key features and benefits:
 
@@ -21,7 +19,7 @@ Here are the key features and benefits:
   - Eliminates connectivity or server-related failures.
 - **Data Privacy**: All coverage checks are done locally, so no sensitive information leaks to third parties.
   - Learn more about [information leakage risks](https://gist.github.com/vladopajic/0b835b28bcfe4a5a22bb0ae20e365266).
-- **Performance**: Lightning-fast execution (e.g., ~1 second on [this repo](https://github.com/vladopajic/go-test-coverage/actions/runs/19500646271/job/55814181873)).
+- **Performance**: Lightning-fast execution (e.g., ~1 second on [this repo](https://github.com/vladopajic/go-coverage/actions/runs/19500646271/job/55814181873)).
 - **Versatility**: Can be used both locally and in CI pipelines.
 - **Customizable**: Extensive configuration options to fit any project's needs.
 - **Coverage Diff**: Detailed comparison of code coverage changes relative to the base branch.
@@ -29,7 +27,7 @@ Here are the key features and benefits:
 
 ## Subcommands
 
-`go-test-coverage` provides four focused subcommands:
+`go-coverage` provides four focused subcommands:
 
 | Subcommand | Purpose | Exit Code |
 |------------|---------|-----------|
@@ -42,7 +40,7 @@ All subcommands share global flags: `--profile`, `--config`, `--debug`, `--sourc
 
 ## Usage
 
-You can use `go-test-coverage` in two ways:
+You can use `go-coverage` in two ways:
  - Locally as part of your development process.
  - As a step in your GitHub Workflow.
 
@@ -59,7 +57,7 @@ go test ./... -coverprofile=./cover.out -covermode=atomic -coverpkg=./...
 #### Check coverage thresholds
 
 ```console
-go-test-coverage check --config=./.testcoverage.yml
+go-coverage check --config=./.testcoverage.yml
 ```
 
 Uses the config file for thresholds. Exits with code 1 if any threshold is not met (suitable for CI gates and pre-commit hooks).
@@ -67,17 +65,17 @@ Uses the config file for thresholds. Exits with code 1 if any threshold is not m
 Thresholds can also be specified via flags:
 
 ```console
-go-test-coverage check -p cover.out -s . --threshold-file=80 --threshold-total=95
+go-coverage check -p cover.out -s . --threshold-file=80 --threshold-total=95
 ```
 
 #### Generate a report
 
 ```console
 # Text report to stdout
-go-test-coverage report -p cover.out -s .
+go-coverage report -p cover.out -s .
 
 # Markdown report saved to file
-go-test-coverage report -p cover.out -s . --output-format=markdown --output-file-name=report.md
+go-coverage report -p cover.out -s . --output-format=markdown --output-file-name=report.md
 ```
 
 The `report` subcommand always exits with code 0, making it useful for informational output without blocking workflows.
@@ -88,32 +86,32 @@ Save a baseline snapshot, make changes, then compare:
 
 ```console
 # Step 1: Save current coverage as baseline
-go-test-coverage breakdown -p cover.out -s . -o baseline.json
+go-coverage breakdown -p cover.out -s . -o baseline.json
 
 # ... make changes, re-run tests ...
 
 # Step 2: Compare against baseline
-go-test-coverage diff -p cover.out -s . --base=baseline.json
+go-coverage diff -p cover.out -s . --base=baseline.json
 
 # With a threshold (exit 1 if coverage dropped by more than 0.5%)
-go-test-coverage diff -p cover.out -s . --base=baseline.json --threshold=-0.5
+go-coverage diff -p cover.out -s . --base=baseline.json --threshold=-0.5
 ```
 
 #### Makefile
 
-Here's an example `Makefile` with a `check-coverage` command that runs `go-test-coverage` locally:
+Here's an example `Makefile` with a `check-coverage` command that runs `go-coverage` locally:
 
 ```makefile
 GOBIN ?= $$(go env GOPATH)/bin
 
-.PHONY: install-go-test-coverage
-install-go-test-coverage:
-	go install github.com/vladopajic/go-test-coverage/v2@latest
+.PHONY: install-go-coverage
+install-go-coverage:
+	go install github.com/chelout/go-coverage@latest
 
 .PHONY: check-coverage
-check-coverage: install-go-test-coverage
+check-coverage: install-go-coverage
 	go test ./... -coverprofile=./cover.out -covermode=atomic -coverpkg=./...
-	${GOBIN}/go-test-coverage check --config=./.testcoverage.yml
+	${GOBIN}/go-coverage check --config=./.testcoverage.yml
 ```
 
 #### Taskfile
@@ -136,31 +134,31 @@ tasks:
     desc: Check coverage thresholds
     deps: [test]
     cmds:
-      - go run ./cmd/go-test-coverage/ check --config=./.testcoverage.yml
+      - go run ./cmd/go-coverage/ check --config=./.testcoverage.yml
 
   coverage:report:
     desc: Generate coverage report
     deps: [test]
     cmds:
-      - go run ./cmd/go-test-coverage/ report -p {{.COVER_PROFILE}} -s . --output-format=markdown
+      - go run ./cmd/go-coverage/ report -p {{.COVER_PROFILE}} -s . --output-format=markdown
 ```
 
 ### GitHub Workflow
 
-Here's an example of how to integrate `go-test-coverage` into a GitHub Actions workflow:
+Here's an example of how to integrate `go-coverage` into a GitHub Actions workflow:
 
 ```yml
 name: Go test coverage check
 runs-on: ubuntu-latest
 steps:
-  - uses: actions/checkout@v3
-  - uses: actions/setup-go@v3
+  - uses: actions/checkout@v4
+  - uses: actions/setup-go@v5
   
   - name: generate test coverage
     run: go test ./... -coverprofile=./cover.out -covermode=atomic -coverpkg=./...
 
   - name: check test coverage
-    uses: vladopajic/go-test-coverage@v2
+    uses: chelout/go-coverage@v1
     with:
       config: ./.testcoverage.yml
 ```
@@ -310,7 +308,7 @@ func bar() { // coverage-ignore
 Check test coverage against thresholds. Exit code 1 if any threshold is not met.
 
 ```
-go-test-coverage check [flags]
+go-coverage check [flags]
 
 Flags:
   -f, --threshold-file int       file coverage threshold [0-100]
@@ -328,7 +326,7 @@ Flags:
 Generate coverage report without threshold checking. Always exits with code 0.
 
 ```
-go-test-coverage report [flags]
+go-coverage report [flags]
 
 Flags:
       --breakdown-file-name      save coverage breakdown to file
@@ -342,7 +340,7 @@ Flags:
 Compare current coverage against a baseline breakdown file.
 
 ```
-go-test-coverage diff [flags]
+go-coverage diff [flags]
 
 Flags:
       --base string        path to base branch breakdown file (required)
@@ -356,7 +354,7 @@ Flags:
 Generate a coverage breakdown file (snapshot for later diff).
 
 ```
-go-test-coverage breakdown [flags]
+go-coverage breakdown [flags]
 
 Flags:
   -o, --output string   output file path (required)
@@ -380,7 +378,7 @@ go tool cover -html=cover.out -o=cover.html
 
 ## Support the Project
 
-`go-test-coverage` is freely available for all users. If your organization benefits from this tool, especially if you've transitioned from a paid coverage service, consider [sponsoring the project](https://github.com/sponsors/vladopajic). 
+`go-coverage` is freely available for all users. If your organization benefits from this tool, especially if you've transitioned from a paid coverage service, consider [sponsoring the project](https://github.com/sponsors/vladopajic). 
 Your sponsorship will help sustain development, introduce new features, and maintain high-quality support. Every contribution directly impacts the future growth and stability of this project.
 
 Love this project? Give the repository a star to help it gain visibility!

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-`go-test-coverage` is a Go CLI tool and GitHub Action that checks test coverage against configurable thresholds. It parses Go coverage profiles, analyzes them against per-file/package/total thresholds, and generates reports in text/markdown/JSON/CSV formats. It also supports coverage diffing between branches via breakdown snapshot files.
+`go-coverage` is a Go CLI tool and GitHub Action that checks test coverage against configurable thresholds. It parses Go coverage profiles, analyzes them against per-file/package/total thresholds, and generates reports in text/markdown/JSON/CSV formats. It also supports coverage diffing between branches via breakdown snapshot files.
 
 Module: `github.com/chelout/go-coverage`
 
@@ -72,7 +72,7 @@ coverage (parse profiles) → pipeline (orchestrate I/O) → check (apply thresh
 
 - **`internal/render`** — Terminal rendering. Pretty-prints markdown via Glamour library, replaces emoji shortcodes, colorizes diff tables. Only active when outputting markdown to a TTY.
 
-### CLI Structure (cmd/go-test-coverage)
+### CLI Structure (cmd/go-coverage)
 
 Cobra-based with four subcommands:
 
