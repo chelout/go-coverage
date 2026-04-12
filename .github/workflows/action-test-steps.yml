@@ -1,15 +1,6 @@
 name: action-test (steps)
 on:
   workflow_call:
-    inputs:
-      variant:
-        description: 'Action variant to test: docker or source'
-        type: string
-        required: true
-      version:
-        description: 'Docker image tag (docker variant) or git sha (source variant)'
-        type: string
-        required: true
 
 jobs:
   test:
@@ -28,41 +19,32 @@ jobs:
         run: go test ./... -coverprofile=./cover.out -covermode=atomic
 
       - name: set action to docker image
-        if: inputs.variant == 'docker'
         run: |
-          yq e -i '.runs.image = "docker://ghcr.io/vladopajic/go-test-coverage:${{ inputs.version }}"' action.yml
+          yq e -i '.runs.image = "docker://ghcr.io/chelout/go-coverage:dev"' action.yml
           image=$(yq '.runs.image' action.yml)
           echo "Image: $image"
 
-      - name: set action to source
-        if: inputs.variant == 'source'
-        run: cp action/source/action.yml action.yml
+      ## Test 1: check with threshold 0 (pass)
 
-      ## Test 1
-
-      - name: "test: total coverage 0% (config)"
+      - name: "test: check with threshold 0 (config)"
         uses: ./
         id: test-1
         with:
-          version: ${{ inputs.version }}
           config: ./.github/workflows/testdata/zero.yml
 
       - name: "check: test output values"
         if: |
           steps.test-1.outputs.total-coverage == '' ||
-          steps.test-1.outputs.badge-text == ''     ||
-          steps.test-1.outputs.badge-color == ''    ||
           steps.test-1.outputs.report == ''
         run: echo "Previous step should have output values" && exit 1
 
-      ## Test 2
+      ## Test 2: check with threshold 100 (fail)
 
-      - name: "test: total coverage 100% (config)"
+      - name: "test: check with threshold 100 (config)"
         uses: ./
         id: test-2
         continue-on-error: true
         with:
-          version: ${{ inputs.version }}
           config: ./.github/workflows/testdata/total100.yml
 
       - name: "check: test should have failed"
@@ -70,32 +52,27 @@ jobs:
         run: echo "Previous step should have failed" && exit 1
 
       - name: "check: test output values"
-        if: |
-          steps.test-2.outputs.total-coverage == '' ||
-          steps.test-2.outputs.badge-text == ''     ||
-          steps.test-2.outputs.badge-color == ''
+        if: steps.test-2.outputs.total-coverage == ''
         run: echo "Previous step should have output values" && exit 1
 
-      ## Test 3
+      ## Test 3: check with threshold 0 (inputs)
 
-      - name: "test: total coverage 0% (inputs)"
+      - name: "test: check with threshold 0 (inputs)"
         uses: ./
         id: test-3
         with:
-          version: ${{ inputs.version }}
           profile: cover.out
           threshold-file: 0
           threshold-package: 0
           threshold-total: 0
 
-      ## Test 4
+      ## Test 4: check with threshold 100 (inputs, fail)
 
-      - name: "test: total coverage 100% (inputs)"
+      - name: "test: check with threshold 100 (inputs)"
         uses: ./
         id: test-4
         continue-on-error: true
         with:
-          version: ${{ inputs.version }}
           profile: cover.out
           threshold-file: 0
           threshold-package: 0
@@ -105,26 +82,24 @@ jobs:
         if: steps.test-4.outcome != 'failure'
         run: echo "Previous step should have failed" && exit 1
 
-      ## Test 5
+      ## Test 5: config override with inputs
 
       - name: "test: override config"
         uses: ./
         id: test-5
         with:
-          version: ${{ inputs.version }}
           config: ./.github/workflows/testdata/total100.yml
           threshold-file: 0
           threshold-package: 0
           threshold-total: 0
 
-      ## Test 6
+      ## Test 6: debug with missing profile
 
       - name: "test: debug output"
         uses: ./
         id: test-6
         continue-on-error: true
         with:
-          version: ${{ inputs.version }}
           profile: nonexistent-profile.out
           debug: true
           threshold-file: 0
@@ -135,14 +110,13 @@ jobs:
         if: steps.test-6.outcome != 'failure'
         run: echo "Previous step should have failed" && exit 1
 
-      ## Test 7
+      ## Test 7: threshold-file failure
 
       - name: "test: threshold-file failure (inputs)"
         uses: ./
         id: test-7
         continue-on-error: true
         with:
-          version: ${{ inputs.version }}
           profile: cover.out
           threshold-file: 100
           threshold-package: 0
@@ -152,14 +126,13 @@ jobs:
         if: steps.test-7.outcome != 'failure'
         run: echo "Previous step should have failed" && exit 1
 
-      ## Test 8
+      ## Test 8: threshold-package failure
 
       - name: "test: threshold-package failure (inputs)"
         uses: ./
         id: test-8
         continue-on-error: true
         with:
-          version: ${{ inputs.version }}
           profile: cover.out
           threshold-file: 0
           threshold-package: 100
@@ -169,50 +142,51 @@ jobs:
         if: steps.test-8.outcome != 'failure'
         run: echo "Previous step should have failed" && exit 1
 
-      ## Test 9
+      ## Test 9: breakdown command
 
-      - name: "test: badge file generation"
+      - name: "test: breakdown command"
         uses: ./
         id: test-9
         with:
-          version: ${{ inputs.version }}
-          config: ./.github/workflows/testdata/zero.yml
-          badge-file-name: coverage-badge.svg
-
-      - name: "check: badge file was created"
-        run: test -f coverage-badge.svg || (echo "Badge file was not created" && exit 1)
-
-      ## Test 10
-
-      - name: "test: breakdown file generation"
-        uses: ./
-        id: test-10
-        with:
-          version: ${{ inputs.version }}
-          config: ./.github/workflows/testdata/zero.yml
+          command: breakdown
+          profile: cover.out
           breakdown-file-name: coverage.breakdown
 
       - name: "check: breakdown file was created"
         run: test -f coverage.breakdown || (echo "Breakdown file was not created" && exit 1)
 
-      ## Test 11
+      ## Test 10: diff command with breakdown
 
-      - name: "test: diff with base breakdown"
+      - name: "test: diff command"
+        uses: ./
+        id: test-10
+        with:
+          command: diff
+          profile: cover.out
+          diff-base-breakdown-file-name: coverage.breakdown
+
+      - name: "check: diff output values"
+        if: |
+          steps.test-10.outputs.total-coverage == '' ||
+          steps.test-10.outputs.report == ''
+        run: echo "Diff should have output values" && exit 1
+
+      ## Test 11: report command
+
+      - name: "test: report command"
         uses: ./
         id: test-11
         with:
-          version: ${{ inputs.version }}
-          config: ./.github/workflows/testdata/zero.yml
-          diff-base-breakdown-file-name: coverage.breakdown
+          command: report
+          profile: cover.out
 
-      ## Test 12
+      ## Test 12: missing profile without debug
 
       - name: "test: missing profile without debug"
         uses: ./
         id: test-12
         continue-on-error: true
         with:
-          version: ${{ inputs.version }}
           profile: nonexistent-profile.out
           threshold-file: 0
           threshold-package: 0
