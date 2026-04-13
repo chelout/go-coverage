@@ -11,7 +11,8 @@ RUN go mod download all
 COPY ./ ./
 
 ARG VERSION
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+ARG TARGETARCH
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=${TARGETARCH} \
     go build -o go-coverage ./cmd/go-coverage
 
 RUN chmod +x docker-entrypoint.sh
